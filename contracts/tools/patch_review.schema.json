@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "patch_review",
+  "description": "Review and manage patches",
+  "type": "object",
+  "properties": {
+    "graph_space_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "action": {
+      "type": "string",
+      "enum": ["list", "consolidate", "approve", "reject"],
+      "default": "list"
+    },
+    "patch_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Required for approve/reject actions"
+    }
+  },
+  "required": ["graph_space_id"]
+}

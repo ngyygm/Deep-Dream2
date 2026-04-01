@@ -1,0 +1,64 @@
+# Deep-Dream2 Default Configuration
+
+server:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 1
+  cors_origins: ["http://localhost:5173", "http://localhost:3000"]
+
+database:
+  postgres:
+    dsn: "postgresql://deepdream:deepdream@localhost:5432/deepdream"
+    pool_min: 2
+    pool_max: 10
+  neo4j:
+    uri: "bolt://localhost:7687"
+    user: "neo4j"
+    password: "neo4jpassword"
+    database: "neo4j"
+
+llm:
+  provider: "openai"        # openai | ollama | glm
+  model: "gpt-4"
+  api_key: null
+  base_url: null            # override for Ollama/GLM
+  max_tokens: 4096
+  temperature: 0.3
+  context_window_tokens: 8000
+
+embedding:
+  model: "BAAI/bge-m3"
+  device: "cpu"
+  dimension: 1024
+
+pipeline:
+  chunking:
+    window_size: 1000
+    overlap: 200
+  extraction:
+    rounds: 1
+    max_entities_per_chunk: 20
+    max_relations_per_chunk: 15
+  alignment:
+    similarity_threshold: 0.7
+    jaccard_threshold: 0.5
+    llm_judge: true
+
+dream:
+  max_cycles: 10
+  strategies:
+    - free_association
+    - contrastive
+    - temporal_bridge
+    - cross_domain
+    - orphan_adoption
+    - hub_remix
+    - leap
+    - narrative
+  strategy_mode: "round_robin"
+  max_tool_calls_per_cycle: 15
+
+worker:
+  concurrency: 4
+  poll_interval: 1.0
+  advisory_lock_timeout: 30

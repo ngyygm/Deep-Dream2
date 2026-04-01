@@ -1,0 +1,9 @@
+# Local override — copy to local.yaml, never commit secrets
+database:
+  postgres:
+    dsn: "postgresql://deepdream:deepdream@localhost:5432/deepdream"
+  neo4j:
+    password: "your-neo4j-password"
+
+llm:
+  api_key: "sk-..."

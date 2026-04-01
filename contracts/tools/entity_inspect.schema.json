@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "entity_inspect",
+  "description": "Inspect an entity's details and version history",
+  "type": "object",
+  "properties": {
+    "graph_space_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "query": {
+      "type": "string",
+      "description": "Entity name or search query"
+    },
+    "entity_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Direct entity family ID (if known)"
+    }
+  },
+  "required": ["graph_space_id"],
+  "returns": {
+    "type": "object",
+    "properties": {
+      "entity": {"type": "object"},
+      "versions": {"type": "array"},
+      "relations": {"type": "array"}
+    }
+  }
+}

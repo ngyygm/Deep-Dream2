@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "memory_search",
+  "description": "Hybrid search over stored memories (BM25 + vector + RRF)",
+  "type": "object",
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "Natural language search query"
+    },
+    "graph_space_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "top_k": {
+      "type": "integer",
+      "default": 10,
+      "minimum": 1,
+      "maximum": 100
+    },
+    "filters": {
+      "type": "object",
+      "description": "Optional filters for narrowing results"
+    }
+  },
+  "required": ["query", "graph_space_id"],
+  "returns": {
+    "type": "object",
+    "properties": {
+      "answer": {"type": "string"},
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {"type": "string"},
+            "name": {"type": "string"},
+            "content": {"type": "string"},
+            "score": {"type": "number"}
+          }
+        }
+      },
+      "total": {"type": "integer"}
+    }
+  }
+}
