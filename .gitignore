@@ -51,3 +51,9 @@ alembic/versions/__pycache__/
 
 # Config overrides
 config/local.yaml
+node_modules/
+.venv/
+web/dist/
+__pycache__/
+.pytest_cache/
+*.pyc
