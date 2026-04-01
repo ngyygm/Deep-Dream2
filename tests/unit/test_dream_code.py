@@ -1,6 +1,7 @@
 """Unit tests for dream-code engine."""
 
 import asyncio
+from unittest.mock import patch, AsyncMock, MagicMock
 from uuid import uuid4
 
 import pytest
@@ -80,10 +81,11 @@ def test_build_plan_consolidate():
 
 @pytest.mark.asyncio
 async def test_handle_intent_streams_events():
+    """Test that SEARCH intent streams proper SSE events (no DB needed)."""
     engine = DreamCodeEngine(_make_cfg())
     gs_id = uuid4()
     events = []
-    async for event in engine.handle_intent("记住：测试内容", gs_id):
+    async for event in engine.handle_intent("关于X你知道什么", gs_id):
         events.append(event)
 
     event_types = [e.event for e in events]
@@ -92,3 +94,37 @@ async def test_handle_intent_streams_events():
     assert SSEEventType.TOOL_CALL_STARTED in event_types
     assert SSEEventType.TOOL_CALL_RESULT in event_types
     assert SSEEventType.DONE in event_types
+
+
+@pytest.mark.asyncio
+async def test_handle_ingest_with_mock():
+    """Test INGEST intent with mocked DB pool."""
+    mock_result = {
+        "episode_id": "fake-id",
+        "job_id": "fake-job-id",
+        "status": "queued",
+    }
+
+    with patch("packages.storage.postgres.connection.get_pool") as mock_get_pool, \
+         patch("packages.core.scheduler.job_queue.enqueue", new_callable=AsyncMock) as mock_enqueue:
+        mock_conn = AsyncMock()
+        mock_tx = AsyncMock()
+        mock_conn.transaction = MagicMock(return_value=mock_tx)
+        mock_tx.__aenter__ = AsyncMock(return_value=None)
+        mock_tx.__aexit__ = AsyncMock(return_value=None)
+        mock_pool = AsyncMock()
+        mock_pool.acquire = MagicMock(return_value=mock_conn)
+        mock_conn.__aenter__ = AsyncMock(return_value=mock_conn)
+        mock_conn.__aexit__ = AsyncMock(return_value=None)
+        mock_get_pool.return_value = mock_pool
+        mock_enqueue.return_value = uuid4()
+
+        engine = DreamCodeEngine(_make_cfg())
+        gs_id = uuid4()
+        events = []
+        async for event in engine.handle_intent("记住：测试内容", gs_id):
+            events.append(event)
+
+        event_types = [e.event for e in events]
+        assert SSEEventType.TOOL_CALL_RESULT in event_types
+        assert SSEEventType.DONE in event_types
